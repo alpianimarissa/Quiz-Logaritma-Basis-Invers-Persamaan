@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Logaritma Lanjutan SMA - 20 Soal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- MathJax for rendering Mathematical LaTeX notation -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- HEADER / NAVIGATION TOP BAR -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="bg-indigo-600 text-white p-2 rounded-xl text-lg font-bold shadow-md shadow-indigo-200">
+                    $\log_a b$
+                </span>
+                <div>
+                    <h1 class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Kuis Pendalaman Logaritma SMA</h1>
+                    <p class="text-xs text-indigo-600 font-semibold hidden sm:block">20 Soal • Ubah Basis, Invers/Flip, Eksponen & Pembatalan</p>
+                </div>
+            </div>
+
+            <!-- SCORE & ACTION BUTTONS -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <span>Skor:</span>
+                    <span id="score-display" class="text-indigo-600 font-extrabold text-sm">0 / 20</span>
+                </div>
+                
+                <button onclick="confirmReset()" class="px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition flex items-center gap-1" title="Reset Semua Jawaban">
+                    <span>🔄</span> <span class="hidden sm:inline">Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN QUIZ CONTENT CONTAINER -->
+    <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-grow">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+            
+            <!-- LEFT COLUMN: QUESTION CARD & EXPLANATION -->
+            <div class="lg:col-span-3 space-y-6">
+
+                <!-- TOP CATEGORY BADGE & QUESTION PROGRESS BAR -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span id="question-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">
+                            Soal #1
+                        </span>
+                        <span id="topic-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                            Ubah Basis
+                        </span>
+                    </div>
+
+                    <!-- PROGRESS BAR -->
+                    <div class="flex items-center gap-3 w-full sm:w-48">
+                        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200">
+                            <div id="progress-bar" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                        <span id="progress-text" class="text-xs font-bold text-slate-500 whitespace-nowrap">0%</span>
+                    </div>
+                </div>
+
+                <!-- QUESTION CARD -->
+                <div id="question-card" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6 min-h-[300px] flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Pertanyaan:</div>
+                        <div id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                            <!-- Question text dynamically injected -->
+                        </div>
+                    </div>
+
+                    <!-- OPTIONS LIST -->
+                    <div id="options-container" class="grid grid-cols-1 gap-3">
+                        <!-- Dynamic Options injected here -->
+                    </div>
+
+                    <!-- NAVIGATION PREV / NEXT -->
+                    <div class="flex items-center justify-between border-t border-slate-100 pt-5 mt-4">
+                        <button id="prev-btn" onclick="navigateQuestion(-1)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                            ← Sebelumnya
+                        </button>
+
+                        <span id="q-counter-text" class="text-xs font-bold text-slate-400">1 dari 20</span>
+
+                        <button id="next-btn" onclick="navigateQuestion(1)" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                            Selanjutnya →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FEEDBACK / EXPLANATION CARD (HIDDEN UNTIL ANSWERED) -->
+                <div id="explanation-card" class="hidden rounded-3xl p-6 sm:p-8 border shadow-sm space-y-3 transition-all">
+                    <div class="flex items-center gap-2 font-extrabold text-sm" id="explanation-title">
+                        <!-- Title dynamically updated (Benar! / Kurang Tepat!) -->
+                    </div>
+                    <div id="explanation-text" class="text-xs sm:text-sm leading-relaxed space-y-2 text-slate-800">
+                        <!-- Dynamic Explanation injected here -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: QUESTION NAVIGATOR GRID -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4 sticky top-20">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <span>🧩</span> Navigasi Soal
+                    </h2>
+                    <span class="text-xs bg-slate-100 px-2.5 py-1 rounded-md text-slate-600 font-semibold" id="answered-count">
+                        0/20 Terisi
+                    </span>
+                </div>
+
+                <!-- GRID BUTTONS 1-20 -->
+                <div id="nav-grid" class="grid grid-cols-5 gap-2 custom-scrollbar max-h-[340px] overflow-y-auto p-1">
+                    <!-- Dynamic Grid Buttons 1..20 -->
+                </div>
+
+                <!-- LEGEND -->
+                <div class="pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-500 space-y-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-md bg-emerald-500 inline-block"></span>
+                        <span>Benar</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-md bg-rose-500 inline-block"></span>
+                        <span>Salah</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-md bg-indigo-600 inline-block"></span>
+                        <span>Aktif (Sedang Dilihat)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-md bg-slate-100 border border-slate-300 inline-block"></span>
+                        <span>Belum Dijawab</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>💡 <em>Catatan:</em> Progress disimpan secara otomatis di peramban browser kamu.</p>
+            <p class="font-semibold text-indigo-600">Modul Latihan Matematika SMA</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT FOR QUIZ DATA & LOGIC -->
+    <script>
+        // 20 QUESTIONS DATASET WITH RANDOMIZED ANSWER POSITIONS (5 A, 5 B, 5 C, 5 D)
+        const quizData = [
+            // TOPIC 1: UBAH BASIS (1 - 5)
+            {
+                id: 1,
+                topic: "Ubah Basis",
+                question: "Jika diketahui $^2\\log 3 = a$ dan $^2\\log 5 = b$, nyatakan nilai dari $^{15}\\log 12$ dalam $a$ dan $b$!",
+                options: [
+                    "$\\frac{1 + a}{a + b}$",
+                    "$\\frac{2 + a}{a + b}$",
+                    "$\\frac{a + b}{2 + a}$",
+                    "$\\frac{2a + b}{a + b}$"
+                ],
+                correct: 1, // Jawaban B
+                explanation: "<strong>Langkah Penyelesaian (Ubah Basis ke 2):</strong><br>1. Gunakan rumus ubah basis: $^{15}\\log 12 = \\frac{^2\\log 12}{^2\\log 15}$<br>2. Faktorkan angka 12 dan 15: $\\frac{^2\\log(2^2 \\times 3)}{^2\\log(3 \\times 5)}$<br>3. Gunakan sifat perkalian: $\\frac{^2\\log(2^2) + ^2\\log 3}{^2\\log 3 + ^2\\log 5} = \\frac{2 + a}{a + b}$."
+            },
+            {
+                id: 2,
+                topic: "Ubah Basis",
+                question: "Berapakah nilai perkalian logaritma berikut: $^9\\log 8 \\cdot ^{16}\\log 27$ ?",
+                options: [
+                    "$\\frac{3}{4}$",
+                    "$\\frac{8}{9}$",
+                    "$\\frac{9}{8}$",
+                    "$\\frac{2}{3}$"
+                ],
+                correct: 2, // Jawaban C
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Sederhanakan bentuk pangkat: $^9\\log 8 = ^{3^2}\\log(2^3) = \\frac{3}{2} \\cdot ^3\\log 2$<br>2. Sederhanakan bentuk kedua: $^{16}\\log 27 = ^{2^4}\\log(3^3) = \\frac{3}{4} \\cdot ^2\\log 3$<br>3. Kalikan keduanya: $\\left(\\frac{3}{2} \\cdot \\frac{3}{4}\\right) \\cdot (^3\\log 2 \\cdot ^2\\log 3) = \\frac{9}{8} \\cdot 1 = \\frac{9}{8}$."
+            },
+            {
+                id: 3,
+                topic: "Ubah Basis",
+                question: "Jika $^3\\log 5 = p$ dan $^5\\log 7 = q$, berapakah nilai dari $^{35}\\log 63$ dalam $p$ dan $q$?",
+                options: [
+                    "$\\frac{1 + pq}{p + q}$",
+                    "$\\frac{2p + q}{1 + pq}$",
+                    "$\\frac{p + q}{2 + pq}$",
+                    "$\\frac{2 + pq}{p + pq}$"
+                ],
+                correct: 3, // Jawaban D
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Diketahui $^3\\log 7 = ^3\\log 5 \\cdot ^5\\log 7 = pq$<br>2. Ubah basis $^{35}\\log 63$ ke basis 3: $\\frac{^3\\log 63}{^3\\log 35} = \\frac{^3\\log(9 \\times 7)}{^3\\log(5 \\times 7)}$<br>3. Jabarkan: $\\frac{^3\\log 9 + ^3\\log 7}{^3\\log 5 + ^3\\log 7} = \\frac{2 + pq}{p + pq}$."
+            },
+            {
+                id: 4,
+                topic: "Ubah Basis",
+                question: "Jika $^{12}\\log 3 = a$, tentukan nilai dari $^{12}\\log 4$ dinyatakan dalam $a$!",
+                options: [
+                    "$1 - a$",
+                    "$\\frac{1}{a}$",
+                    "$a - 1$",
+                    "$\\frac{a}{1 - a}$"
+                ],
+                correct: 0, // Jawaban A
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Ingat bahwa $^{12}\\log 12 = 1$<br>2. Karena $12 = 3 \\times 4$, maka $^{12}\\log(3 \\times 4) = 1$<br>3. $^{12}\\log 3 + ^{12}\\log 4 = 1 \\implies a + ^{12}\\log 4 = 1 \\implies ^{12}\\log 4 = 1 - a$."
+            },
+            {
+                id: 5,
+                topic: "Ubah Basis",
+                question: "Jika $^a\\log b = x$, bentuk sederhana dari $\\frac{^c\\log b}{^c\\log a}$ adalah...",
+                options: [
+                    "$\\frac{1}{x}$",
+                    "$x^2$",
+                    "$x$",
+                    "$c^x$"
+                ],
+                correct: 2, // Jawaban C
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>Berdasarkan sifat dasar perubahan basis (*Base Change Theorem*): $\\frac{^c\\log b}{^c\\log a} = ^a\\log b = x$."
+            },
+
+            // TOPIC 2: SIFAT INVERS / FLIP (6 - 10)
+            {
+                id: 6,
+                topic: "Invers / Flip",
+                question: "Sederhanakan bentuk pecahan logaritma berikut: $\\frac{1}{^2\\log 36} + \\frac{1}{^3\\log 36} + \\frac{1}{^6\\log 36}$ !",
+                options: [
+                    "$2$",
+                    "$1$",
+                    "$0,5$",
+                    "$6$"
+                ],
+                correct: 1, // Jawaban B
+                explanation: "<strong>Langkah Penyelesaian (Sifat Flip $\\frac{1}{^a\\log b} = ^b\\log a$):</strong><br>1. Balik pecahan: $^{36}\\log 2 + ^{36}\\log 3 + ^{36}\\log 6$<br>2. Gabungkan perkalian numerus: $^{36}\\log(2 \\times 3 \\times 6) = ^{36}\\log 36$<br>3. Hasil akhirnya adalah $1$."
+            },
+            {
+                id: 7,
+                topic: "Invers / Flip",
+                question: "Jika $^a\\log b = 3$, berapakah nilai dari $\\frac{1}{^b\\log a} + \\frac{1}{^{b^2}\\log a}$ ?",
+                options: [
+                    "$9$",
+                    "$6$",
+                    "$4,5$",
+                    "$3$"
+                ],
+                correct: 0, // Jawaban A
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. $\\frac{1}{^b\\log a} = ^a\\log b = 3$<br>2. $\\frac{1}{^{b^2}\\log a} = ^a\\log(b^2) = 2 \\cdot ^a\\log b = 2(3) = 6$<br>3. Jumlahkan: $3 + 6 = 9$."
+            },
+            {
+                id: 8,
+                topic: "Invers / Flip",
+                question: "Tentukan nilai dari $\\frac{1}{^{\\sqrt{x}}\\log(xyz)} + \\frac{1}{^{\\sqrt{y}}\\log(xyz)} + \\frac{1}{^{\\sqrt{z}}\\log(xyz)}$ !",
+                options: [
+                    "$2$",
+                    "$1$",
+                    "$\\frac{1}{4}$",
+                    "$\\frac{1}{2}$"
+                ],
+                correct: 3, // Jawaban D
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Balik pecahan: $^{xyz}\\log(\\sqrt{x}) + ^{xyz}\\log(\\sqrt{y}) + ^{xyz}\\log(\\sqrt{z})$<br>2. Gabungkan: $^{xyz}\\log(\\sqrt{x \\cdot y \\cdot z}) = ^{xyz}\\log((xyz)^{1/2})$<br>3. Tarik pangkat ke depan: $\\frac{1}{2} \\cdot ^{xyz}\\log(xyz) = \\frac{1}{2} \\cdot 1 = \\frac{1}{2}$."
+            },
+            {
+                id: 9,
+                topic: "Invers / Flip",
+                question: "Nilai sederhana dari ekspresi $\\frac{1}{^2\\log 100} + \\frac{1}{^5\\log 100}$ adalah...",
+                options: [
+                    "$1$",
+                    "$2$",
+                    "$0,5$",
+                    "$0,25$"
+                ],
+                correct: 2, // Jawaban C
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Gunakan sifat flip: $^{100}\\log 2 + ^{100}\\log 5$<br>2. Gabungkan numerus: $^{100}\\log(2 \\times 5) = ^{100}\\log 10$<br>3. Karena $100 = 10^2$, maka $^{10^2}\\log(10^1) = \\frac{1}{2} = 0,5$."
+            },
+            {
+                id: 10,
+                topic: "Invers / Flip",
+                question: "Jika $^2\\log x = 5$, berapakah nilai dari $\\frac{1}{^x\\log 2}$?",
+                options: [
+                    "$\\frac{1}{5}$",
+                    "$5$",
+                    "$25$",
+                    "$32$"
+                ],
+                correct: 1, // Jawaban B
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>Sifat Invers menyebutkan bahwa $\\frac{1}{^x\\log 2} = ^2\\log x$. Karena $^2\\log x = 5$, maka jawabannya adalah $5$."
+            },
+
+            // TOPIC 3: TRANSFORMASI KE EKSPONEN (11 - 15)
+            {
+                id: 11,
+                topic: "Eksponen Log",
+                question: "Penyelesaian dari persamaan logaritma $^2\\log(3x - 2) = 4$ adalah nilai $x = \\dots$",
+                options: [
+                    "$5$",
+                    "$4$",
+                    "$8$",
+                    "$6$"
+                ],
+                correct: 3, // Jawaban D
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Ubah ke bentuk eksponen: $3x - 2 = 2^4 = 16$<br>2. $3x = 16 + 2 = 18 \\implies x = 6$<br>3. Uji Syarat Numerus: $3(6) - 2 = 16 > 0$ (Memenuhi!)."
+            },
+            {
+                id: 12,
+                topic: "Eksponen Log",
+                question: "Nilai $x$ real yang memenuhi $^3\\log(x^2 - 7) = 2$ adalah...",
+                options: [
+                    "$x = 4$ atau $x = -4$",
+                    "$x = 4$ saja",
+                    "$x = 3$ atau $x = -3$",
+                    "$x = 16$"
+                ],
+                correct: 0, // Jawaban A
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Ubah ke eksponen: $x^2 - 7 = 3^2 = 9$<br>2. $x^2 = 16 \\implies x = 4$ atau $x = -4$<br>3. Syarat numerus: $x^2 - 7 > 0$. Nilai $(\\pm 4)^2 - 7 = 9 > 0$. Maka kedua nilai $x = \\pm 4$ adalah sah!"
+            },
+            {
+                id: 13,
+                topic: "Eksponen Log",
+                question: "Jika $^{x+1}\\log 16 = 2$, maka nilai $x$ positif yang memenuhi adalah...",
+                options: [
+                    "$4$",
+                    "$5$",
+                    "$3$",
+                    "$2$"
+                ],
+                correct: 2, // Jawaban C
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Ubah ke eksponen: $(x + 1)^2 = 16$<br>2. Akar kuadrat: $x + 1 = 4 \\implies x = 3$ (atau $x + 1 = -4 \\implies x = -5$)<br>3. Syarat basis: $x + 1 > 0$ dan $\\neq 1$. Jadi nilai positif yang memenuhi adalah $x = 3$."
+            },
+            {
+                id: 14,
+                topic: "Eksponen Log",
+                question: "Tentukan nilai $x$ dari persamaan bertingkat $^2\\log(^3\\log x) = 1$ !",
+                options: [
+                    "$8$",
+                    "$9$",
+                    "$6$",
+                    "$3$"
+                ],
+                correct: 1, // Jawaban B
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Hilangkan logaritma luar (basis 2): $^3\\log x = 2^1 = 2$<br>2. Hilangkan logaritma dalam (basis 3): $x = 3^2 = 9$."
+            },
+            {
+                id: 15,
+                topic: "Eksponen Log",
+                question: "Nilai $x$ positif yang memenuhi $^5\\log(2x^2 - x + 1) = 2$ adalah...",
+                options: [
+                    "$4$",
+                    "$3$",
+                    "$5$",
+                    "$6$"
+                ],
+                correct: 0, // Jawaban A
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Ubah ke eksponen: $2x^2 - x + 1 = 5^2 = 25$<br>2. $2x^2 - x - 24 = 0 \\implies (2x + 7)(x - 4) = 0$<br>3. Nilai $x = 4$ atau $x = -3,5$. Karena diminta nilai positif, maka $x = 4$."
+            },
+
+            // TOPIC 4: PEMBATALAN LOGARITMA & NUMERUS (16 - 20)
+            {
+                id: 16,
+                topic: "Pembatalan & Syarat",
+                question: "Nilai $x$ yang memenuhi $^2\\log(x^2 - 5x) = ^2\\log 6$ adalah...",
+                options: [
+                    "$HP = \\{6\\}$ saja",
+                    "$HP = \\{-1\\}$ saja",
+                    "$HP = \\{1, -6\\}$",
+                    "$HP = \\{-1, 6\\}$"
+                ],
+                correct: 3, // Jawaban D
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Pembatalan log: $x^2 - 5x = 6 \\implies x^2 - 5x - 6 = 0$<br>2. Faktorkan: $(x - 6)(x + 1) = 0 \\implies x = 6$ atau $x = -1$<br>3. Uji Syarat Numerus ($x^2 - 5x > 0$):<br>- $x = 6 \\implies 36 - 30 = 6 > 0$ (OK)<br>- $x = -1 \\implies 1 - (-5) = 6 > 0$ (OK)<br>Kedua nilai memenuhi, jadi $HP = \\{-1, 6\\}$."
+            },
+            {
+                id: 17,
+                topic: "Pembatalan & Syarat",
+                question: "Diketahui $^7\\log(x^2 - 3x + 2) = ^7\\log(2x - 4)$. Nilai $x$ yang SAH memenuhi persamaan tersebut adalah...",
+                options: [
+                    "$x = 2$ dan $x = 3$",
+                    "$x = 3$ saja",
+                    "$x = 2$ saja",
+                    "Tidak ada solusi"
+                ],
+                correct: 1, // Jawaban B
+                explanation: "<strong>⚠️ JEBAKAN NUMERUS (HOTS):</strong><br>1. Pembatalan log: $x^2 - 3x + 2 = 2x - 4 \\implies x^2 - 5x + 6 = 0 \\implies (x - 2)(x - 3) = 0 \\implies x = 2$ atau $x = 3$<br>2. <strong>Uji Syarat Numerus ($2x - 4 > 0$):</strong><br>- Untuk $x = 2$: $2(2) - 4 = 0$ ❌ (TIDAK MEMENUHI karena numerus HARUS $> 0$, tak boleh nol!)<br>- Untuk $x = 3$: $2(3) - 4 = 2 > 0$ 🌟 (MEMENUHI!)<br>Jadi hanya $x = 3$ yang sah!"
+            },
+            {
+                id: 18,
+                topic: "Pembatalan & Syarat",
+                question: "Nilai $x$ yang memenuhi persamaan $^3\\log(x - 1) + ^3\\log(x + 1) = ^3\\log 8$ adalah...",
+                options: [
+                    "$3$",
+                    "$-3$ dan $3$",
+                    "$4$",
+                    "$2$"
+                ],
+                correct: 0, // Jawaban A
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Gabungkan logaritma: $^3\\log((x - 1)(x + 1)) = ^3\\log 8 \\implies x^2 - 1 = 8$<br>2. $x^2 = 9 \\implies x = 3$ atau $x = -3$<br>3. Uji Syarat Numerus ($x - 1 > 0 \\implies x > 1$):<br>- $x = 3 > 1$ (MEMENUHI)<br>- $x = -3 < 1$ (TIDAK MEMENUHI).<br>Maka $x = 3$ adalah satu-satunya jawaban sah."
+            },
+            {
+                id: 19,
+                topic: "Pembatalan & Syarat",
+                question: "Himpunan penyelesaian dari $^5\\log(x^2 - 4x + 3) = ^5\\log(x - 1)$ adalah...",
+                options: [
+                    "$\\{1, 4\\}$",
+                    "$\\{1\\}$",
+                    "$\\{4\\}$",
+                    "$\\emptyset$ (Himpunan Kosong)"
+                ],
+                correct: 2, // Jawaban C
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Pembatalan: $x^2 - 4x + 3 = x - 1 \\implies x^2 - 5x + 4 = 0 \\implies (x - 1)(x - 4) = 0$<br>2. Akar-akar: $x = 1$ atau $x = 4$<br>3. Syarat numerus ($x - 1 > 0$):<br>- $x = 1 \\implies 1 - 1 = 0$ (Gagal)<br>- $x = 4 \\implies 4 - 1 = 3 > 0$ (Sah)<br>Jadi $HP = \\{4\\}$."
+            },
+            {
+                id: 20,
+                topic: "Pembatalan & Syarat",
+                question: "Himpunan penyelesaian dari persamaan $\\log(x + 3) + \\log(x - 1) = \\log(2x + 6)$ adalah...",
+                options: [
+                    "$\\{-3, 3\\}$",
+                    "$\\{2\\}$",
+                    "$\\{4\\}$",
+                    "$\\{3\\}$"
+                ],
+                correct: 3, // Jawaban D
+                explanation: "<strong>Langkah Penyelesaian:</strong><br>1. Gabungkan log ruas kiri: $\\log((x+3)(x-1)) = \\log(2x+6)$<br>2. $x^2 + 2x - 3 = 2x + 6 \\implies x^2 = 9 \\implies x = \\pm 3$<br>3. Uji syarat numerus ($x - 1 > 0$ dan $x + 3 > 0$):<br>- Untuk $x = 3$: $3 - 1 = 2 > 0$ dan $3 + 3 = 6 > 0$ (Sah)<br>- Untuk $x = -3$: $-3 - 1 = -4 < 0$ (Gagal)<br>Maka penyelesaiannya adalah $x = 3$."
+            }
+        ];
+
+        // LOCAL STORAGE KEYS
+        const STORAGE_KEY_ANSWERS = "logarithm_quiz_user_answers_v3";
+        const STORAGE_KEY_CURRENT = "logarithm_quiz_current_q_v3";
+
+        // APP STATE
+        let currentQuestionIdx = 0;
+        let userAnswers = {}; // { questionId: chosenOptionIndex }
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            renderQuestionNavGrid();
+            displayQuestion(currentQuestionIdx);
+            updateScoreAndProgress();
+        });
+
+        // LOCAL STORAGE HELPERS
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ANSWERS, JSON.stringify(userAnswers));
+                localStorage.setItem(STORAGE_KEY_CURRENT, currentQuestionIdx.toString());
+            } catch (e) {
+                console.warn("Storage exception:", e);
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const savedAnswers = localStorage.getItem(STORAGE_KEY_ANSWERS);
+                const savedIdx = localStorage.getItem(STORAGE_KEY_CURRENT);
+
+                if (savedAnswers) {
+                    userAnswers = JSON.parse(savedAnswers);
+                }
+                if (savedIdx !== null) {
+                    currentQuestionIdx = parseInt(savedIdx, 10) || 0;
+                }
+            } catch (e) {
+                console.warn("Error loading storage:", e);
+            }
+        }
+
+        function confirmReset() {
+            if (window.confirm("Apakah kamu yakin ingin menghapus semua jawaban dan mengulang kuis dari awal?")) {
+                localStorage.removeItem(STORAGE_KEY_ANSWERS);
+                localStorage.removeItem(STORAGE_KEY_CURRENT);
+                userAnswers = {};
+                currentQuestionIdx = 0;
+                renderQuestionNavGrid();
+                displayQuestion(0);
+                updateScoreAndProgress();
+            }
+        }
+
+        // RENDER QUESTION GRID (RIGHT PANEL)
+        function renderQuestionNavGrid() {
+            const gridContainer = document.getElementById('nav-grid');
+            gridContainer.innerHTML = '';
+
+            quizData.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.className = getGridButtonClass(q, idx);
+                btn.innerText = idx + 1;
+                btn.onclick = () => jumpToQuestion(idx);
+                gridContainer.appendChild(btn);
+            });
+
+            const answeredCount = Object.keys(userAnswers).length;
+            document.getElementById('answered-count').innerText = `${answeredCount}/20 Terisi`;
+        }
+
+        function getGridButtonClass(q, idx) {
+            const isCurrent = idx === currentQuestionIdx;
+            const hasAnswered = userAnswers.hasOwnProperty(q.id);
+            const isCorrect = hasAnswered && userAnswers[q.id] === q.correct;
+
+            let base = "h-9 w-full rounded-xl font-bold text-xs flex items-center justify-center transition border ";
+
+            if (isCurrent) {
+                base += "ring-2 ring-indigo-600 ring-offset-1 ";
+            }
+
+            if (!hasAnswered) {
+                return base + (isCurrent ? "bg-indigo-600 text-white border-indigo-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100");
+            } else if (isCorrect) {
+                return base + "bg-emerald-500 text-white border-emerald-600 shadow-sm";
+            } else {
+                return base + "bg-rose-500 text-white border-rose-600 shadow-sm";
+            }
+        }
+
+        // DISPLAY QUESTION & OPTIONS
+        function displayQuestion(index) {
+            currentQuestionIdx = index;
+            saveToLocalStorage();
+
+            const q = quizData[index];
+
+            // Badges & Counter
+            document.getElementById('question-badge').innerText = `Soal #${q.id}`;
+            document.getElementById('topic-badge').innerText = q.topic;
+            document.getElementById('q-counter-text').innerText = `${index + 1} dari ${quizData.length}`;
+
+            // Question text
+            const qTextEl = document.getElementById('question-text');
+            qTextEl.innerHTML = q.question;
+
+            // Prev / Next button state
+            document.getElementById('prev-btn').disabled = (index === 0);
+            document.getElementById('next-btn').disabled = (index === quizData.length - 1);
+
+            // Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const isAnswered = userAnswers.hasOwnProperty(q.id);
+            const selectedOpt = userAnswers[q.id];
+
+            q.options.forEach((optText, optIdx) => {
+                const optBtn = document.createElement('button');
+                optBtn.disabled = isAnswered;
+
+                let btnStyle = "w-full text-left p-4 rounded-2xl border text-sm font-semibold transition flex items-center justify-between ";
+
+                if (!isAnswered) {
+                    btnStyle += "bg-slate-50 border-slate-200 text-slate-800 hover:bg-indigo-50/50 hover:border-indigo-300";
+                } else {
+                    if (optIdx === q.correct) {
+                        btnStyle += "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-400/20";
+                    } else if (optIdx === selectedOpt) {
+                        btnStyle += "bg-rose-50 border-rose-500 text-rose-950 font-bold ring-2 ring-rose-400/20";
+                    } else {
+                        btnStyle += "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+                    }
+                }
+
+                optBtn.className = btnStyle;
+                
+                // Option Label (A, B, C, D)
+                const optionLabels = ["A", "B", "C", "D"];
+                const labelStr = optionLabels[optIdx];
+
+                let statusIcon = "";
+                if (isAnswered) {
+                    if (optIdx === q.correct) {
+                        statusIcon = `<span class="bg-emerald-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">✓ Benar</span>`;
+                    } else if (optIdx === selectedOpt) {
+                        statusIcon = `<span class="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">✕ Pilihanmu</span>`;
+                    }
+                }
+
+                optBtn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shadow-xs">
+                            ${labelStr}
+                        </span>
+                        <span>${optText}</span>
+                    </div>
+                    <div>${statusIcon}</div>
+                `;
+
+                optBtn.onclick = () => handleSelectOption(optIdx);
+                optionsContainer.appendChild(optBtn);
+            });
+
+            // Explanation Display
+            const expCard = document.getElementById('explanation-card');
+            const expTitle = document.getElementById('explanation-title');
+            const expText = document.getElementById('explanation-text');
+
+            if (isAnswered) {
+                expCard.classList.remove('hidden');
+                const isCorrect = (selectedOpt === q.correct);
+                
+                if (isCorrect) {
+                    expCard.className = "rounded-3xl p-6 border shadow-sm space-y-3 bg-emerald-50/80 border-emerald-200 text-emerald-950";
+                    expTitle.innerHTML = `<span class="text-xl">🎉</span> <span class="text-emerald-700 font-bold">Jawaban Kamu Tepat Sekali!</span>`;
+                } else {
+                    expCard.className = "rounded-3xl p-6 border shadow-sm space-y-3 bg-rose-50/80 border-rose-200 text-rose-950";
+                    expTitle.innerHTML = `<span class="text-xl">❌</span> <span class="text-rose-700 font-bold">Jawaban Belum Tepat. Mari Pelajari Pembahasannya:</span>`;
+                }
+
+                expText.innerHTML = q.explanation;
+            } else {
+                expCard.classList.add('hidden');
+            }
+
+            renderQuestionNavGrid();
+            triggerMathJax();
+        }
+
+        // HANDLE OPTION SELECTION
+        function handleSelectOption(optionIdx) {
+            const q = quizData[currentQuestionIdx];
+            if (userAnswers.hasOwnProperty(q.id)) return; // Prevents re-answering
+
+            userAnswers[q.id] = optionIdx;
+            saveToLocalStorage();
+            displayQuestion(currentQuestionIdx);
+            updateScoreAndProgress();
+        }
+
+        // NAVIGATION LOGIC
+        function navigateQuestion(direction) {
+            const newIdx = currentQuestionIdx + direction;
+            if (newIdx >= 0 && newIdx < quizData.length) {
+                displayQuestion(newIdx);
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            displayQuestion(idx);
+        }
+
+        // SCORE & PROGRESS UPDATES
+        function updateScoreAndProgress() {
+            let correctCount = 0;
+            quizData.forEach(q => {
+                if (userAnswers.hasOwnProperty(q.id) && userAnswers[q.id] === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            document.getElementById('score-display').innerText = `${correctCount} / ${quizData.length}`;
+
+            const answeredCount = Object.keys(userAnswers).length;
+            const progressPercent = Math.round((answeredCount / quizData.length) * 100);
+
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').innerText = `${progressPercent}%`;
+        }
+
+        // RE-RENDER MATHJAX ON DEMAND
+        function triggerMathJax() {
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(err => console.error("MathJax error:", err));
+            }
+        }
+    </script>
+</body>
+</html>
